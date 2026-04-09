@@ -62,8 +62,6 @@ public class TrainConsistManagementApp {
         System.out.println("Stream-based filter time: " + streamTime + " ns");
     }
 
-    // ... (Existing methods from previous UCs)
-
     public static List<Bogie> loopFilterBogies(List<Bogie> bogies, int threshold) {
         List<Bogie> result = new ArrayList<>();
         for (Bogie b : bogies) {
@@ -100,6 +98,20 @@ public class TrainConsistManagementApp {
             list.add(new Bogie("Test", (i % 100) + 1));  // Varied capacities
         }
         return list;
+    }
+    public static int[] bubbleSortCapacities(int[] capacities) {
+        int[] sorted = capacities.clone();  // Copy to avoid modifying original
+        int n = sorted.length;
+        for (int i = 0; i < n - 1; i++) {
+            for (int j = 0; j < n - i - 1; j++) {
+                if (sorted[j] > sorted[j + 1]) {
+                    int temp = sorted[j];
+                    sorted[j] = sorted[j + 1];
+                    sorted[j + 1] = temp;
+                }
+            }
+        }
+        return sorted;
     }
 }public class CargoSafetyException extends RuntimeException {
     public CargoSafetyException(String message) {
