@@ -1,7 +1,6 @@
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.List;
-import java.util.Set;
 
 public class TrainConsistManagementApp {
     public static void main(String[] args) {
@@ -11,12 +10,19 @@ public class TrainConsistManagementApp {
 
         System.out.println("Initial bogie count: " + bogies.size());
 
-        Set<String> bogieIDs = new HashSet<>();
+        LinkedList<String> consist = new LinkedList<>();
 
-        bogieIDs.add("BG101");
-        bogieIDs.add("BG102");
-        bogieIDs.add("BG101");
+        consist.add("Engine");
+        consist.add("Sleeper");
+        consist.add("AC");
+        consist.add("Cargo");
+        consist.add("Guard");
 
-        System.out.println("Unique bogie IDs: " + bogieIDs);
+        consist.add(2, "Pantry Car");
+
+        consist.removeFirst();
+        consist.removeLast();
+
+        System.out.println("Final train consist: " + consist);
     }
 }
