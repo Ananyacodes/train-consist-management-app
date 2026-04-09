@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -16,10 +17,14 @@ public class TrainConsistManagementApp {
 
         List<Bogie> passengerBogies = new ArrayList<>();
 
-        passengerBogies.add(new Bogie("Sleeper", 72));
-        passengerBogies.add(new Bogie("AC Chair", 60));
-        passengerBogies.add(new Bogie("First Class", 24));
-        passengerBogies.add(new Bogie("Sleeper", 72));  // Duplicate for previous grouping test
+        try {
+            passengerBogies.add(new Bogie("Sleeper", 72));
+            passengerBogies.add(new Bogie("AC Chair", 60));
+            passengerBogies.add(new Bogie("First Class", 24));
+            passengerBogies.add(new Bogie("Sleeper", 72));
+        } catch (InvalidCapacityException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
 
         passengerBogies.sort(Comparator.comparingInt(Bogie::getCapacity));
 
@@ -37,29 +42,90 @@ public class TrainConsistManagementApp {
 
         System.out.println("Total seating capacity: " + totalCapacity);
 
-        // UC11 Examples (from previous)
         String trainId = "TRN-1234";
         String cargoCode = "PET-AB";
         System.out.println("Train ID '" + trainId + "' is valid: " + isValidTrainId(trainId));
         System.out.println("Cargo Code '" + cargoCode + "' is valid: " + isValidCargoCode(cargoCode));
 
-        // UC12 Example (from previous)
         List<GoodsBogie> goodsBogies = new ArrayList<>();
         goodsBogies.add(new GoodsBogie("Cylindrical", "Petroleum"));
         goodsBogies.add(new GoodsBogie("Open", "Coal"));
-        goodsBogies.add(new GoodsBogie("Cylindrical", "Petroleum"));  // Valid
+        goodsBogies.add(new GoodsBogie("Cylindrical", "Petroleum"));
 
         boolean isCompliant = isSafetyCompliant(goodsBogies);
         System.out.println("Train is safety compliant: " + isCompliant);
 
-        // UC13 Benchmarking
-        List<Bogie> largeBogies = generateLargeBogieList(10000);  // Large dataset
+        List<Bogie> largeBogies = generateLargeBogieList(10000);
 
         long loopTime = measureLoopFilterTime(largeBogies, 60);
         System.out.println("Loop-based filter time: " + loopTime + " ns");
 
         long streamTime = measureStreamFilterTime(largeBogies, 60);
         System.out.println("Stream-based filter time: " + streamTime + " ns");
+
+        GoodsBogie rectangular = new GoodsBogie("Rectangular");
+        try {
+            rectangular.assignCargo("Petroleum");
+        } catch (CargoSafetyException e) {
+            System.out.println("Caught exception: " + e.getMessage());
+        } finally {
+            System.out.println("Cargo assignment process completed.");
+        }
+
+        GoodsBogie cylindrical = new GoodsBogie("Cylindrical");
+        try {
+            cylindrical.assignCargo("Petroleum");
+            System.out.println("Safe assignment: " + cylindrical);
+        } catch (CargoSafetyException e) {
+            System.out.println("Caught exception: " + e.getMessage());
+        } finally {
+            System.out.println("Cargo assignment process completed.");
+        }
+
+        int[] capacities = new int[passengerBogies.size()];
+        for (int i = 0; i < passengerBogies.size(); i++) {
+            capacities[i] = passengerBogies.get(i).getCapacity();
+        }
+        int[] sortedCapacities = bubbleSortCapacities(capacities);
+        System.out.println("Sorted capacities (Bubble Sort): " + java.util.Arrays.toString(sortedCapacities));
+
+        String[] bogieNames = {"Sleeper", "AC Chair", "First Class", "General", "Luxury"};
+        Arrays.sort(bogieNames);
+        System.out.println("Sorted bogie names: " + Arrays.toString(bogieNames));
+    }
+
+    public static List<Bogie> filterBogiesByCapacity(List<Bogie> bogies, int threshold) {
+        return bogies.stream()
+                .filter(b -> b.getCapacity() > threshold)
+                .collect(Collectors.toList());
+    }
+
+    public static Map<String, List<Bogie>> groupBogiesByType(List<Bogie> bogies) {
+        return bogies.stream()
+                .collect(Collectors.groupingBy(Bogie::getName));
+    }
+
+    public static int calculateTotalCapacity(List<Bogie> bogies) {
+        return bogies.stream()
+                .mapToInt(Bogie::getCapacity)
+                .reduce(0, Integer::sum);
+    }
+
+    public static boolean isValidTrainId(String id) {
+        Pattern pattern = Pattern.compile("^TRN-\\d{4}$");
+        Matcher matcher = pattern.matcher(id);
+        return matcher.matches();
+    }
+
+    public static boolean isValidCargoCode(String code) {
+        Pattern pattern = Pattern.compile("^PET-[A-Z]{2}$");
+        Matcher matcher = pattern.matcher(code);
+        return matcher.matches();
+    }
+
+    public static boolean isSafetyCompliant(List<GoodsBogie> bogies) {
+        return bogies.stream()
+                .allMatch(b -> !"Cylindrical".equals(b.getType()) || "Petroleum".equals(b.getCargo()));
     }
 
     public static List<Bogie> loopFilterBogies(List<Bogie> bogies, int threshold) {
@@ -95,12 +161,17 @@ public class TrainConsistManagementApp {
     private static List<Bogie> generateLargeBogieList(int size) {
         List<Bogie> list = new ArrayList<>();
         for (int i = 0; i < size; i++) {
-            list.add(new Bogie("Test", (i % 100) + 1));  // Varied capacities
+            try {
+                list.add(new Bogie("Test", (i % 100) + 1));
+            } catch (InvalidCapacityException e) {
+                System.out.println("Error: " + e.getMessage());
+            }
         }
         return list;
     }
+
     public static int[] bubbleSortCapacities(int[] capacities) {
-        int[] sorted = capacities.clone();  // Copy to avoid modifying original
+        int[] sorted = capacities.clone();
         int n = sorted.length;
         for (int i = 0; i < n - 1; i++) {
             for (int j = 0; j < n - i - 1; j++) {
@@ -112,9 +183,5 @@ public class TrainConsistManagementApp {
             }
         }
         return sorted;
-    }
-}public class CargoSafetyException extends RuntimeException {
-    public CargoSafetyException(String message) {
-        super(message);
     }
 }
