@@ -1,34 +1,9 @@
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class TrainConsistManagementApp {
-    public static class Bogie {
-        private String name;
-        private int capacity;
-
-        public Bogie(String name, int capacity) {
-            this.name = name;
-            this.capacity = capacity;
-        }
-
-        public String getName() {
-            return name;
-        }
-
-        public int getCapacity() {
-            return capacity;
-        }
-
-        @Override
-        public String toString() {
-            return "Bogie{" +
-                    "name='" + name + '\'' +
-                    ", capacity=" + capacity +
-                    '}';
-        }
-    }
-
     public static void main(String[] args) {
         System.out.println("=== Train Consist Management App ===");
 
@@ -45,5 +20,11 @@ public class TrainConsistManagementApp {
         passengerBogies.sort(Comparator.comparingInt(Bogie::getCapacity));
 
         System.out.println("Sorted bogies by capacity: " + passengerBogies);
+
+        List<Bogie> filteredBogies = passengerBogies.stream()
+                .filter(b -> b.getCapacity() > 60)
+                .collect(Collectors.toList());
+
+        System.out.println("Filtered bogies (capacity > 60): " + filteredBogies);
     }
 }
