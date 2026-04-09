@@ -2,8 +2,15 @@ public class GoodsBogie {
     private String type;
     private String cargo;
 
-    public GoodsBogie(String type, String cargo) {
+    public GoodsBogie(String type) {
         this.type = type;
+        this.cargo = null;
+    }
+
+    public void assignCargo(String cargo) {
+        if ("Rectangular".equals(type) && "Petroleum".equals(cargo)) {
+            throw new CargoSafetyException("Unsafe assignment: Petroleum cannot be assigned to Rectangular bogie");
+        }
         this.cargo = cargo;
     }
 
