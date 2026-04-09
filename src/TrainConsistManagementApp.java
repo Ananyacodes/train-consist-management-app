@@ -96,7 +96,11 @@ public class TrainConsistManagementApp {
         String[] bogieIds = {"BG101", "BG205", "BG309", "BG412", "BG550"};
         String searchKey = "BG309";
         boolean found = linearSearchBogieId(bogieIds, searchKey);
-        System.out.println("Bogie ID " + searchKey + " found: " + found);
+        System.out.println("Bogie ID " + searchKey + " found (linear): " + found);
+
+        Arrays.sort(bogieIds);
+        found = binarySearchBogieId(bogieIds, searchKey);
+        System.out.println("Bogie ID " + searchKey + " found (binary): " + found);
     }
 
     public static List<Bogie> filterBogiesByCapacity(List<Bogie> bogies, int threshold) {
@@ -194,6 +198,23 @@ public class TrainConsistManagementApp {
         for (String id : ids) {
             if (id.equals(key)) {
                 return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean binarySearchBogieId(String[] ids, String key) {
+        int low = 0;
+        int high = ids.length - 1;
+        while (low <= high) {
+            int mid = low + (high - low) / 2;
+            int comparison = ids[mid].compareTo(key);
+            if (comparison == 0) {
+                return true;
+            } else if (comparison < 0) {
+                low = mid + 1;
+            } else {
+                high = mid - 1;
             }
         }
         return false;
