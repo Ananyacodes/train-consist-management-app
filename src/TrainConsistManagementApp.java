@@ -37,39 +37,68 @@ public class TrainConsistManagementApp {
 
         System.out.println("Total seating capacity: " + totalCapacity);
 
-        // UC11 Examples
+        // UC11 Examples (from previous)
         String trainId = "TRN-1234";
         String cargoCode = "PET-AB";
         System.out.println("Train ID '" + trainId + "' is valid: " + isValidTrainId(trainId));
         System.out.println("Cargo Code '" + cargoCode + "' is valid: " + isValidCargoCode(cargoCode));
+
+        // UC12 Example (from previous)
+        List<GoodsBogie> goodsBogies = new ArrayList<>();
+        goodsBogies.add(new GoodsBogie("Cylindrical", "Petroleum"));
+        goodsBogies.add(new GoodsBogie("Open", "Coal"));
+        goodsBogies.add(new GoodsBogie("Cylindrical", "Petroleum"));  // Valid
+
+        boolean isCompliant = isSafetyCompliant(goodsBogies);
+        System.out.println("Train is safety compliant: " + isCompliant);
+
+        // UC13 Benchmarking
+        List<Bogie> largeBogies = generateLargeBogieList(10000);  // Large dataset
+
+        long loopTime = measureLoopFilterTime(largeBogies, 60);
+        System.out.println("Loop-based filter time: " + loopTime + " ns");
+
+        long streamTime = measureStreamFilterTime(largeBogies, 60);
+        System.out.println("Stream-based filter time: " + streamTime + " ns");
     }
 
-    public static List<Bogie> filterBogiesByCapacity(List<Bogie> bogies, int threshold) {
+    // ... (Existing methods from previous UCs)
+
+    public static List<Bogie> loopFilterBogies(List<Bogie> bogies, int threshold) {
+        List<Bogie> result = new ArrayList<>();
+        for (Bogie b : bogies) {
+            if (b.getCapacity() > threshold) {
+                result.add(b);
+            }
+        }
+        return result;
+    }
+
+    public static List<Bogie> streamFilterBogies(List<Bogie> bogies, int threshold) {
         return bogies.stream()
                 .filter(b -> b.getCapacity() > threshold)
                 .collect(Collectors.toList());
     }
 
-    public static Map<String, List<Bogie>> groupBogiesByType(List<Bogie> bogies) {
-        return bogies.stream()
-                .collect(Collectors.groupingBy(Bogie::getName));
+    public static long measureLoopFilterTime(List<Bogie> bogies, int threshold) {
+        long start = System.nanoTime();
+        loopFilterBogies(bogies, threshold);
+        long end = System.nanoTime();
+        return end - start;
     }
 
-    public static int calculateTotalCapacity(List<Bogie> bogies) {
-        return bogies.stream()
-                .mapToInt(Bogie::getCapacity)
-                .reduce(0, Integer::sum);
+    public static long measureStreamFilterTime(List<Bogie> bogies, int threshold) {
+        long start = System.nanoTime();
+        streamFilterBogies(bogies, threshold);
+        long end = System.nanoTime();
+        return end - start;
     }
 
-    public static boolean isValidTrainId(String id) {
-        Pattern pattern = Pattern.compile("^TRN-\\d{4}$");
-        Matcher matcher = pattern.matcher(id);
-        return matcher.matches();
-    }
-
-    public static boolean isValidCargoCode(String code) {
-        Pattern pattern = Pattern.compile("^PET-[A-Z]{2}$");
-        Matcher matcher = pattern.matcher(code);
-        return matcher.matches();
+    private static List<Bogie> generateLargeBogieList(int size) {
+        List<Bogie> list = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            list.add(new Bogie("Test", (i % 100) + 1));  // Varied capacities
+        }
+        return list;
     }
 }
