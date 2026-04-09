@@ -17,7 +17,7 @@ public class TrainConsistManagementApp {
         passengerBogies.add(new Bogie("Sleeper", 72));
         passengerBogies.add(new Bogie("AC Chair", 60));
         passengerBogies.add(new Bogie("First Class", 24));
-        passengerBogies.add(new Bogie("Sleeper", 72));  // Duplicate for grouping test
+        passengerBogies.add(new Bogie("Sleeper", 72));  // Duplicate for previous grouping test
 
         passengerBogies.sort(Comparator.comparingInt(Bogie::getCapacity));
 
@@ -30,6 +30,10 @@ public class TrainConsistManagementApp {
         Map<String, List<Bogie>> groupedBogies = groupBogiesByType(passengerBogies);
 
         System.out.println("Grouped bogies by type: " + groupedBogies);
+
+        int totalCapacity = calculateTotalCapacity(passengerBogies);
+
+        System.out.println("Total seating capacity: " + totalCapacity);
     }
 
     public static List<Bogie> filterBogiesByCapacity(List<Bogie> bogies, int threshold) {
@@ -41,5 +45,11 @@ public class TrainConsistManagementApp {
     public static Map<String, List<Bogie>> groupBogiesByType(List<Bogie> bogies) {
         return bogies.stream()
                 .collect(Collectors.groupingBy(Bogie::getName));
+    }
+
+    public static int calculateTotalCapacity(List<Bogie> bogies) {
+        return bogies.stream()
+                .mapToInt(Bogie::getCapacity)
+                .reduce(0, Integer::sum);
     }
 }
