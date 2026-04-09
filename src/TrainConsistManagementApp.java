@@ -101,6 +101,13 @@ public class TrainConsistManagementApp {
         Arrays.sort(bogieIds);
         found = binarySearchBogieId(bogieIds, searchKey);
         System.out.println("Bogie ID " + searchKey + " found (binary): " + found);
+
+        String[] emptyIds = {};
+        try {
+            found = binarySearchBogieId(emptyIds, "BG101");
+        } catch (IllegalStateException e) {
+            System.out.println("Error during search: " + e.getMessage());
+        }
     }
 
     public static List<Bogie> filterBogiesByCapacity(List<Bogie> bogies, int threshold) {
@@ -204,6 +211,9 @@ public class TrainConsistManagementApp {
     }
 
     public static boolean binarySearchBogieId(String[] ids, String key) {
+        if (ids.length == 0) {
+            throw new IllegalStateException("Cannot search empty bogie list");
+        }
         int low = 0;
         int high = ids.length - 1;
         while (low <= high) {
